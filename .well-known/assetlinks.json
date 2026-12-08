@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.raadnazim8_ui.twa",
+        "sha256_cert_fingerprints": ["75:FC:06:A6:BF:B7:ED:9C:7F:F0:97:25:2C:9B:AC:D9:27:88:C1:47:1F:6B:CA:51:3E:E4:E1:3F:EE:9E:C3:01"]
+      }
+    }]
