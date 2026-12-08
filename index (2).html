@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سجل فحص السكر والإنسولين</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0284c7" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --low: #ef4444;
+      --normal: #10b981;
+      --high: #f59e0b;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; padding-bottom: 60px; }
+    .container { max-width: 960px; margin: auto; }
+    
+    header {
+      background: var(--card);
+      padding: 16px;
+      border-radius: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; border: 1px solid var(--border); }
+    .brand h1 { margin: 0; font-size: 1.25rem; color: var(--primary-dark); }
+    .brand p { margin: 3px 0 0; font-size: 0.82rem; color: var(--muted); }
+
+    .alert {
+      background: #fef3c7;
+      border-right: 4px solid var(--high);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+      color: #92400e;
+      line-height: 1.5;
+    }
+
+    /* Profile Card */
+    .profile-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .profile-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .profile-header h2 { margin: 0; font-size: 0.98rem; color: var(--primary-dark); }
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .profile-item {
+      background: #f8fafc;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+    .profile-item span { color: var(--muted); display: block; font-size: 0.75rem; margin-bottom: 2px; }
+    .profile-item strong { color: var(--text); font-size: 0.9rem; }
+
+    /* Buttons & Actions */
+    .btn {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+
+    .actions-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+    /* Optional Toggles Bar */
+    .toggles-bar {
+      background: var(--card);
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .toggles-title { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      transition: 0.2s;
+    }
+    .toggle-pill input { accent-color: var(--primary); width: 15px; height: 15px; cursor: pointer; }
+    .toggle-pill.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+
+    /* Cards & Stats */
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+      color: var(--primary-dark);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+    .stat-box { padding: 12px; border-radius: 10px; text-align: center; border: 1px solid var(--border); background: #f8fafc; }
+    .stat-box.low { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .stat-box.normal { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+    .stat-box.high { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+    .stat-num { font-size: 1.45rem; font-weight: bold; display: block; margin-bottom: 2px; }
+    .stat-label { font-size: 0.76rem; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: center; }
+    th, td { padding: 9px 7px; border: 1px solid var(--border); white-space: nowrap; }
+    th { background: #f1f5f9; font-weight: 600; color: var(--text); }
+    .val-low { color: #dc2626; font-weight: bold; background: #fef2f2; }
+    .val-high { color: #d97706; font-weight: bold; background: #fffbeb; }
+    .val-normal { color: #059669; font-weight: bold; }
+
+    /* Modals */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 50;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+    }
+    .modal.active { display: flex; }
+    .modal-content {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+    input, select {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="brand">
+      <img src="icon-192.png" alt="شعار التطبيق" onerror="this.style.display='none'" />
+      <div>
+        <h1>سجل فحص السكر والإنسولين</h1>
+        <p>متابعة يومية وتقارير شهرية منتظمة</p>
+      </div>
+    </div>
+    <button class="btn btn-danger" onclick="clearAllData()">مسح الكل</button>
+  </header>
+
+  <!-- بطاقة بيانات المريض والدكتور والعيادة -->
+  <div class="profile-card">
+    <div class="profile-header">
+      <h2>بيانات المريض والطبيب المتابع</h2>
+      <button class="btn btn-outline btn-sm" onclick="openProfileModal()">✏️ تعديل البيانات</button>
+    </div>
+    <div class="profile-grid">
+      <div class="profile-item">
+        <span>اسم المريض</span>
+        <strong id="dispPatientName">غير محدد</strong>
+      </div>
+      <div class="profile-item">
+        <span>العمر</span>
+        <strong id="dispPatientAge">غير محدد</strong>
+      </div>
+      <div class="profile-item">
+        <span>اسم الدكتور</span>
+        <strong id="dispDoctorName">غير محدد</strong>
+      </div>
+      <div class="profile-item">
+        <span>العيادة / المركز</span>
+        <strong id="dispClinicName">غير محدد</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert">
+    سجّل الجرعة الفعلية. لا تُخفّض الجرعة بسبب قراءة منخفضة إلا وفق خطة الطبيب، واتصل به إذا تكررت القراءات المنخفضة.
+  </div>
+
+  <div class="actions-bar">
+    <button class="btn btn-primary" onclick="openModal()">➕ إضافة سجل يوم جديد</button>
+    <button class="btn btn-outline" onclick="exportExcel()">📥 تنزيل ملف Excel منسق</button>
+    <button class="btn btn-outline" onclick="shareWhatsApp()">💬 إرسال عبر واتساب</button>
+  </div>
+
+  <!-- خيارات التقارير الإضافية -->
+  <div class="toggles-bar">
+    <span class="toggles-title">إظهار تقارير إضافية:</span>
+    <label class="toggle-pill" id="pillFasting">
+      <input type="checkbox" id="chkFasting" onchange="toggleExtraSection('fasting')" />
+      ملخص قبل الفطور فقط
+    </label>
+    <label class="toggle-pill" id="pillWeekly">
+      <input type="checkbox" id="chkWeekly" onchange="toggleExtraSection('weekly')" />
+      ملخص الأسابيع
+    </label>
+  </div>
+
+  <!-- ملخص جميع القراءات -->
+  <div class="card">
+    <h2>ملخص جميع أوقات القياس</h2>
+    <div class="stats-grid" id="allStatsGrid"></div>
+  </div>
+
+  <!-- ملخص قبل الفطور (خيار إضافي) -->
+  <div class="card hidden" id="fastingSection">
+    <h2>قبل الفطور فقط — حسب حدود التصنيف</h2>
+    <div class="stats-grid" id="fastingStatsGrid"></div>
+  </div>
+
+  <!-- التقرير الشهري -->
+  <div class="card">
+    <h2>التقرير الشهري للقراءات (قبل الفطور / جميع الأوقات)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الشهر</th>
+            <th>هبوط (&lt;70)</th>
+            <th>ضمن النطاق (70–180)</th>
+            <th>صعود (&gt;180)</th>
+            <th>إجمالي القراءات</th>
+            <th>قبل الفطور (هبوط/نطاق/صعود)</th>
+          </tr>
+        </thead>
+        <tbody id="monthlyReportBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- التقرير الأسبوعي (خيار إضافي) -->
+  <div class="card hidden" id="weeklySection">
+    <h2>تقرير حالات السكر — كل أسبوع على حدة</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الأسبوع</th>
+            <th>من</th>
+            <th>إلى</th>
+            <th>هبوط (&lt;70)</th>
+            <th>ضمن النطاق (70–180)</th>
+            <th>صعود (&gt;180)</th>
+            <th>عدد القراءات</th>
+          </tr>
+        </thead>
+        <tbody id="weeklyReportBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- الجدول اليومي -->
+  <div class="card">
+    <h2>السجل اليومي المفصل</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>التاريخ</th>
+            <th>قبل الفطور</th>
+            <th>بعد الفطور</th>
+            <th>بعد الغداء</th>
+            <th>بعد العشاء</th>
+            <th>قبل النوم</th>
+            <th>صافي (ف/غ/ع)</th>
+            <th>البطيء</th>
+            <th>ملاحظات</th>
+            <th>حذف</th>
+          </tr>
+        </thead>
+        <tbody id="dailyTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة تعديل بيانات المريض والدكتور -->
+<div class="modal" id="profileModal">
+  <div class="modal-content">
+    <h3 style="margin-top:0; color:var(--primary-dark);">بيانات المريض والطبيب المتابع</h3>
+    <form onsubmit="saveProfile(event)">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>اسم المريض</label>
+          <input type="text" id="inPatientName" placeholder="أدخل اسم المريض" />
+        </div>
+        <div class="form-group full">
+          <label>العمر</label>
+          <input type="text" id="inPatientAge" placeholder="مثال: 45 سنة أو ٤٥ سنة" />
+        </div>
+        <div class="form-group full">
+          <label>اسم الدكتور</label>
+          <input type="text" id="inDoctorName" placeholder="مثال: د. رياض الربيعي" />
+        </div>
+        <div class="form-group full">
+          <label>اسم العيادة / المركز الصحي</label>
+          <input type="text" id="inClinicName" placeholder="أدخل اسم العيادة" />
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:16px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeProfileModal()">إلغاء</button>
+        <button type="submit" class="btn btn-primary">حفظ البيانات</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- نافذة إضافة سجل يومي -->
+<div class="modal" id="entryModal">
+  <div class="modal-content">
+    <h3 style="margin-top:0; color:var(--primary-dark);">إضافة / تعديل سجل يوم</h3>
+    <form id="recordForm" onsubmit="saveRecord(event)">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>التاريخ</label>
+          <input type="date" id="dateInput" required />
+        </div>
+        <div class="form-group">
+          <label>قبل الفطور</label>
+          <input type="text" inputmode="decimal" id="fasting" placeholder="مثال: 110 أو ١١٠" />
+        </div>
+        <div class="form-group">
+          <label>بعد الفطور بساعتين</label>
+          <input type="text" inputmode="decimal" id="afterBreakfast" placeholder="رقم أو اتركه فارغاً" />
+        </div>
+        <div class="form-group">
+          <label>بعد الغداء بساعتين</label>
+          <input type="text" inputmode="decimal" id="afterLunch" placeholder="مثال: 145 أو ١٤٥" />
+        </div>
+        <div class="form-group">
+          <label>بعد العشاء بساعتين</label>
+          <input type="text" inputmode="decimal" id="afterDinner" placeholder="مثال: 130 أو ١٣٠" />
+        </div>
+        <div class="form-group full">
+          <label>قبل النوم</label>
+          <input type="text" inputmode="decimal" id="beforeSleep" placeholder="مثال: 120 أو ١٢٠" />
+        </div>
+        <div class="form-group">
+          <label>صافي الفطور (وحدة)</label>
+          <input type="text" inputmode="decimal" id="doseB" placeholder="0" />
+        </div>
+        <div class="form-group">
+          <label>صافي الغداء (وحدة)</label>
+          <input type="text" inputmode="decimal" id="doseL" placeholder="0" />
+        </div>
+        <div class="form-group">
+          <label>صافي العشاء (وحدة)</label>
+          <input type="text" inputmode="decimal" id="doseD" placeholder="0" />
+        </div>
+        <div class="form-group">
+          <label>البطيء قبل النوم (وحدة)</label>
+          <input type="text" inputmode="decimal" id="doseBasal" placeholder="0" />
+        </div>
+        <div class="form-group full">
+          <label>سبب تغيير الجرعة / ملاحظات</label>
+          <input type="text" id="notes" placeholder="ملاحظات إضافية..." />
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:16px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+        <button type="submit" class="btn btn-primary">حفظ السجل</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  const STORAGE_KEY = 'sugar_insulin_tracker_v2';
+  const PROFILE_KEY = 'sugar_insulin_profile_v1';
+  const PREFS_KEY = 'sugar_insulin_prefs_v1';
+
+  let records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  let profile = JSON.parse(localStorage.getItem(PROFILE_KEY)) || {
+    patientName: '',
+    patientAge: '',
+    doctorName: '',
+    clinicName: ''
+  };
+  let prefs = JSON.parse(localStorage.getItem(PREFS_KEY)) || {
+    showFasting: false,
+    showWeekly: false
+  };
+
+  const arabicDays = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  const arabicMonths = ['يناير (1)', 'فبراير (2)', 'مارس (3)', 'أبريل (4)', 'مايو (5)', 'يونيو (6)', 'يوليو (7)', 'أغسطس (8)', 'سبتمبر (9)', 'أكتوبر (10)', 'نوفمبر (11)', 'ديسمبر (12)'];
+
+  // دالة تحويل الأرقام العربية الشرقية (٠١٢٣٤٥٦٧٨٩) والفارسية إلى أرقام إنجليزية قياسية
+  function normalizeDigits(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+      .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+      .replace(/[٫،]/g, '.')
+      .trim();
+  }
+
+  // تنسيق القراءة أو الجرعة عند الحفظ لتكون رقماً واضحاً إذا كانت عدداً، أو تبقى نصاً إذا كانت كلمة مثل "صيام"
+  function cleanNumericOrText(val) {
+    const norm = normalizeDigits(val);
+    if (!norm) return '';
+    if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(norm)) {
+      return String(parseFloat(norm));
+    }
+    return norm;
+  }
+
+  function cleanDoseValue(val) {
+    const norm = normalizeDigits(val);
+    if (!norm) return '';
+    const num = parseFloat(norm);
+    return isNaN(num) ? '' : String(num);
+  }
+
+  function renderProfile() {
+    document.getElementById('dispPatientName').textContent = profile.patientName || 'غير محدد';
+    document.getElementById('dispPatientAge').textContent = profile.patientAge || 'غير محدد';
+    document.getElementById('dispDoctorName').textContent = profile.doctorName || 'غير محدد';
+    document.getElementById('dispClinicName').textContent = profile.clinicName || 'غير محدد';
+  }
+
+  function openProfileModal() {
+    document.getElementById('inPatientName').value = profile.patientName || '';
+    document.getElementById('inPatientAge').value = profile.patientAge || '';
+    document.getElementById('inDoctorName').value = profile.doctorName || '';
+    document.getElementById('inClinicName').value = profile.clinicName || '';
+    document.getElementById('profileModal').classList.add('active');
+  }
+
+  function closeProfileModal() {
+    document.getElementById('profileModal').classList.remove('active');
+  }
+
+  function saveProfile(e) {
+    e.preventDefault();
+    profile = {
+      patientName: document.getElementById('inPatientName').value.trim(),
+      patientAge: normalizeDigits(document.getElementById('inPatientAge').value),
+      doctorName: document.getElementById('inDoctorName').value.trim(),
+      clinicName: document.getElementById('inClinicName').value.trim()
+    };
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    renderProfile();
+    closeProfileModal();
+  }
+
+  function applyPrefs() {
+    document.getElementById('chkFasting').checked = prefs.showFasting;
+    document.getElementById('chkWeekly').checked = prefs.showWeekly;
+
+    document.getElementById('fastingSection').classList.toggle('hidden', !prefs.showFasting);
+    document.getElementById('pillFasting').classList.toggle('active', prefs.showFasting);
+
+    document.getElementById('weeklySection').classList.toggle('hidden', !prefs.showWeekly);
+    document.getElementById('pillWeekly').classList.toggle('active', prefs.showWeekly);
+  }
+
+  function toggleExtraSection(type) {
+    if (type === 'fasting') {
+      prefs.showFasting = document.getElementById('chkFasting').checked;
+    } else if (type === 'weekly') {
+      prefs.showWeekly = document.getElementById('chkWeekly').checked;
+    }
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    applyPrefs();
+  }
+
+  function formatDateArabic(dateStr) {
+    const d = new Date(dateStr + 'T00:00:00');
+    const dayName = arabicDays[d.getDay()];
+    const parts = dateStr.split('-');
+    return `${dayName} ${parts[2]}-${parts[1]}-${parts[0]}`;
+  }
+
+  function classifyReading(val) {
+    const norm = normalizeDigits(val);
+    if (!norm) return null;
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(norm)) return null;
+    const num = parseFloat(norm);
+    if (isNaN(num) || num <= 0) return null;
+    if (num < 70) return 'low';
+    if (num > 180) return 'high';
+    return 'normal';
+  }
+
+  function formatCell(val) {
+    if (!val) return '-';
+    const displayVal = cleanNumericOrText(val);
+    const cls = classifyReading(displayVal);
+    if (cls === 'low') return `<span class="val-low">${displayVal}</span>`;
+    if (cls === 'high') return `<span class="val-high">${displayVal}</span>`;
+    if (cls === 'normal') return `<span class="val-normal">${displayVal}</span>`;
+    return displayVal;
+  }
+
+  function computeStats() {
+    let allStats = { low: 0, normal: 0, high: 0, total: 0 };
+    let fastStats = { low: 0, normal: 0, high: 0, total: 0 };
+    let monthlyMap = {};
+    let weeklyList = [];
+
+    records.forEach(rec => {
+      const readings = [rec.fasting, rec.afterBreakfast, rec.afterLunch, rec.afterDinner, rec.beforeSleep];
+      const monthKey = rec.date.substring(0, 7);
+
+      if (!monthlyMap[monthKey]) {
+        monthlyMap[monthKey] = {
+          all: { low: 0, normal: 0, high: 0, total: 0 },
+          fast: { low: 0, normal: 0, high: 0, total: 0 }
+        };
+      }
+
+      const fClass = classifyReading(rec.fasting);
+      if (fClass) {
+        fastStats[fClass]++;
+        fastStats.total++;
+        monthlyMap[monthKey].fast[fClass]++;
+        monthlyMap[monthKey].fast.total++;
+      }
+
+      readings.forEach(r => {
+        const c = classifyReading(r);
+        if (c) {
+          allStats[c]++;
+          allStats.total++;
+          monthlyMap[monthKey].all[c]++;
+          monthlyMap[monthKey].all.total++;
+        }
+      });
+    });
+
+    if (records.length > 0) {
+      const startDate = new Date(records[0].date + 'T00:00:00');
+      const endDate = new Date(records[records.length - 1].date + 'T00:00:00');
+      let currentStart = new Date(startDate);
+      let weekNum = 1;
+
+      while (currentStart <= endDate) {
+        let currentEnd = new Date(currentStart);
+        currentEnd.setDate(currentEnd.getDate() + 6);
+
+        const sStr = currentStart.toISOString().split('T')[0];
+        const eStr = currentEnd.toISOString().split('T')[0];
+
+        let wStats = { week: `الأسبوع ${weekNum}`, from: sStr, to: eStr, low: 0, normal: 0, high: 0, total: 0 };
+        records.filter(r => r.date >= sStr && r.date <= eStr).forEach(r => {
+          [r.fasting, r.afterBreakfast, r.afterLunch, r.afterDinner, r.beforeSleep].forEach(val => {
+            const c = classifyReading(val);
+            if (c) { wStats[c]++; wStats.total++; }
+          });
+        });
+        weeklyList.push(wStats);
+        currentStart.setDate(currentStart.getDate() + 7);
+        weekNum++;
+      }
+    }
+
+    return { allStats, fastStats, monthlyMap, weeklyList };
+  }
+
+  function renderAll() {
+    records.sort((a, b) => a.date.localeCompare(b.date));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+
+    const { allStats, fastStats, monthlyMap, weeklyList } = computeStats();
+
+    const dailyBody = document.getElementById('dailyTableBody');
+    dailyBody.innerHTML = '';
+
+    if (records.length === 0) {
+      dailyBody.innerHTML = '<tr><td colspan="10" style="color:#64748b; padding:20px;">لا توجد قراءات مسجلة بعد. اضغط على "إضافة سجل يوم جديد" للبدء.</td></tr>';
+    } else {
+      records.forEach((rec, idx) => {
+        const dB = cleanDoseValue(rec.doseB) || 0;
+        const dL = cleanDoseValue(rec.doseL) || 0;
+        const dD = cleanDoseValue(rec.doseD) || 0;
+        const dBasal = cleanDoseValue(rec.doseBasal) || 0;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${formatDateArabic(rec.date)}</td>
+          <td>${formatCell(rec.fasting)}</td>
+          <td>${formatCell(rec.afterBreakfast)}</td>
+          <td>${formatCell(rec.afterLunch)}</td>
+          <td>${formatCell(rec.afterDinner)}</td>
+          <td>${formatCell(rec.beforeSleep)}</td>
+          <td>${dB} / ${dL} / ${dD}</td>
+          <td>${dBasal}</td>
+          <td>${rec.notes || ''}</td>
+          <td><button class="btn btn-danger" style="padding:4px 8px;" onclick="deleteRecord(${idx})">✕</button></td>
+        `;
+        dailyBody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('allStatsGrid').innerHTML = `
+      <div class="stat-box low"><span class="stat-num">${allStats.low}</span><span class="stat-label">حالة هبوط (&lt;70)</span></div>
+      <div class="stat-box normal"><span class="stat-num">${allStats.normal}</span><span class="stat-label">ضمن النطاق (70–180)</span></div>
+      <div class="stat-box high"><span class="stat-num">${allStats.high}</span><span class="stat-label">حالة صعود (&gt;180)</span></div>
+      <div class="stat-box"><span class="stat-num">${allStats.total}</span><span class="stat-label">إجمالي القراءات</span></div>
+    `;
+
+    document.getElementById('fastingStatsGrid').innerHTML = `
+      <div class="stat-box low"><span class="stat-num">${fastStats.low}</span><span class="stat-label">هبوط قبل الفطور</span></div>
+      <div class="stat-box normal"><span class="stat-num">${fastStats.normal}</span><span class="stat-label">ضمن النطاق</span></div>
+      <div class="stat-box high"><span class="stat-num">${fastStats.high}</span><span class="stat-label">صعود قبل الفطور</span></div>
+      <div class="stat-box"><span class="stat-num">${fastStats.total}</span><span class="stat-label">إجمالي قبل الفطور</span></div>
+    `;
+
+    const monthlyBody = document.getElementById('monthlyReportBody');
+    monthlyBody.innerHTML = '';
+    const monthKeys = Object.keys(monthlyMap).sort();
+    if (monthKeys.length === 0) {
+      monthlyBody.innerHTML = '<tr><td colspan="6" style="color:#64748b; padding:14px;">لا توجد بيانات شهرية بعد</td></tr>';
+    } else {
+      monthKeys.forEach(mKey => {
+        const mIdx = parseInt(mKey.split('-')[1], 10) - 1;
+        const mData = monthlyMap[mKey];
+        monthlyBody.innerHTML += `
+          <tr>
+            <td><strong>${arabicMonths[mIdx]} - ${mKey.split('-')[0]}</strong></td>
+            <td class="val-low">${mData.all.low}</td>
+            <td class="val-normal">${mData.all.normal}</td>
+            <td class="val-high">${mData.all.high}</td>
+            <td><strong>${mData.all.total}</strong></td>
+            <td>${mData.fast.low} هبوط | ${mData.fast.normal} نطاق | ${mData.fast.high} صعود</td>
+          </tr>
+        `;
+      });
+    }
+
+    const weeklyBody = document.getElementById('weeklyReportBody');
+    weeklyBody.innerHTML = '';
+    if (weeklyList.length === 0) {
+      weeklyBody.innerHTML = '<tr><td colspan="7" style="color:#64748b; padding:14px;">لا توجد بيانات أسبوعية بعد</td></tr>';
+    } else {
+      weeklyList.forEach(w => {
+        weeklyBody.innerHTML += `
+          <tr>
+            <td>${w.week}</td>
+            <td>${w.from}</td>
+            <td>${w.to}</td>
+            <td class="val-low">${w.low}</td>
+            <td class="val-normal">${w.normal}</td>
+            <td class="val-high">${w.high}</td>
+            <td>${w.total}</td>
+          </tr>
+        `;
+      });
+    }
+  }
+
+  function openModal() {
+    document.getElementById('dateInput').value = new Date().toISOString().split('T')[0];
+    document.getElementById('entryModal').classList.add('active');
+  }
+
+  function closeModal() {
+    document.getElementById('entryModal').classList.remove('active');
+    document.getElementById('recordForm').reset();
+  }
+
+  function saveRecord(e) {
+    e.preventDefault();
+    const date = document.getElementById('dateInput').value;
+    const newRec = {
+      date,
+      fasting: cleanNumericOrText(document.getElementById('fasting').value),
+      afterBreakfast: cleanNumericOrText(document.getElementById('afterBreakfast').value),
+      afterLunch: cleanNumericOrText(document.getElementById('afterLunch').value),
+      afterDinner: cleanNumericOrText(document.getElementById('afterDinner').value),
+      beforeSleep: cleanNumericOrText(document.getElementById('beforeSleep').value),
+      doseB: cleanDoseValue(document.getElementById('doseB').value),
+      doseL: cleanDoseValue(document.getElementById('doseL').value),
+      doseD: cleanDoseValue(document.getElementById('doseD').value),
+      doseBasal: cleanDoseValue(document.getElementById('doseBasal').value),
+      notes: document.getElementById('notes').value.trim()
+    };
+
+    const existingIdx = records.findIndex(r => r.date === date);
+    if (existingIdx > -1) records[existingIdx] = newRec;
+    else records.push(newRec);
+
+    closeModal();
+    renderAll();
+  }
+
+  function deleteRecord(idx) {
+    if (confirm('هل تريد حذف هذا اليوم؟')) {
+      records.splice(idx, 1);
+      renderAll();
+    }
+  }
+
+  function clearAllData() {
+    if (confirm('تحذير: سيتم مسح جميع القراءات والجرعات لتفريغ السجل بالكامل. هل أنت متأكد؟')) {
+      records = [];
+      localStorage.removeItem(STORAGE_KEY);
+      renderAll();
+    }
+  }
+
+  function getCellColorStyle(val) {
+    const cls = classifyReading(val);
+    if (cls === 'low') return 'background-color:#fecaca; color:#991b1b; font-weight:bold;';
+    if (cls === 'high') return 'background-color:#fef08a; color:#854d0e; font-weight:bold;';
+    if (cls === 'normal') return 'background-color:#d1fae5; color:#065f46; font-weight:bold;';
+    return '';
+  }
+
+  function exportExcel() {
+    if (records.length === 0) return alert('لا توجد بيانات لتصديرها!');
+    const { allStats, fastStats, monthlyMap, weeklyList } = computeStats();
+
+    let tableHTML = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head>
+        <meta charset="UTF-8">
+        <style>
+          table { border-collapse: collapse; direction: rtl; font-family: Tahoma, Arial, sans-serif; font-size: 12px; }
+          th, td { border: 1px solid #94a3b8; padding: 6px 10px; text-align: center; }
+          th { background-color: #e2e8f0; font-weight: bold; }
+          .title { background-color: #0284c7; color: #ffffff; font-weight: bold; font-size: 14px; }
+          .info-lbl { background-color: #f1f5f9; font-weight: bold; }
+        </style>
+      </head>
+      <body>
+        <table>
+          <tr><td colspan="11" class="title">سجل فحص السكر وتسجيل جرعات الإنسولين</td></tr>
+          <tr>
+            <td class="info-lbl">اسم المريض</td><td colspan="2">${profile.patientName || '-'}</td>
+            <td class="info-lbl">العمر</td><td colspan="2">${profile.patientAge || '-'}</td>
+            <td class="info-lbl">اسم الدكتور</td><td colspan="2">${profile.doctorName || '-'}</td>
+            <td class="info-lbl">العيادة</td><td>${profile.clinicName || '-'}</td>
+          </tr>
+          <tr><td colspan="11"></td></tr>
+          <tr>
+            <th>اليوم</th>
+            <th>قبل الفطور</th>
+            <th>بعد الفطور بساعتين</th>
+            <th>بعد الغداء بساعتين</th>
+            <th>بعد العشاء بساعتين</th>
+            <th>قبل النوم</th>
+            <th>صافي الفطور</th>
+            <th>صافي الغداء</th>
+            <th>صافي العشاء</th>
+            <th>البطيء قبل النوم</th>
+            <th>ملاحظات</th>
+          </tr>`;
+
+    records.forEach(r => {
+      const f = cleanNumericOrText(r.fasting);
+      const ab = cleanNumericOrText(r.afterBreakfast);
+      const al = cleanNumericOrText(r.afterLunch);
+      const ad = cleanNumericOrText(r.afterDinner);
+      const bs = cleanNumericOrText(r.beforeSleep);
+
+      tableHTML += `
+        <tr>
+          <td>${formatDateArabic(r.date)}</td>
+          <td style="${getCellColorStyle(f)}">${f || '-'}</td>
+          <td style="${getCellColorStyle(ab)}">${ab || '-'}</td>
+          <td style="${getCellColorStyle(al)}">${al || '-'}</td>
+          <td style="${getCellColorStyle(ad)}">${ad || '-'}</td>
+          <td style="${getCellColorStyle(bs)}">${bs || '-'}</td>
+          <td>${cleanDoseValue(r.doseB) || ''}</td>
+          <td>${cleanDoseValue(r.doseL) || ''}</td>
+          <td>${cleanDoseValue(r.doseD) || ''}</td>
+          <td>${cleanDoseValue(r.doseBasal) || ''}</td>
+          <td>${r.notes || ''}</td>
+        </tr>`;
+    });
+
+    tableHTML += `
+      <tr><td colspan="11"></td></tr>
+      <tr><th colspan="4" class="title">ملخص جميع أوقات القياس</th></tr>
+      <tr>
+        <th>حالة صعود (&gt;180)</th>
+        <th>حالة هبوط (&lt;70)</th>
+        <th>ضمن النطاق (70–180)</th>
+        <th>إجمالي القراءات</th>
+      </tr>
+      <tr>
+        <td style="background-color:#fef08a; font-weight:bold;">${allStats.high}</td>
+        <td style="background-color:#fecaca; font-weight:bold;">${allStats.low}</td>
+        <td style="background-color:#d1fae5; font-weight:bold;">${allStats.normal}</td>
+        <td><strong>${allStats.total}</strong></td>
+      </tr>`;
+
+    if (prefs.showFasting) {
+      tableHTML += `
+        <tr><td colspan="11"></td></tr>
+        <tr><th colspan="4" class="title">ملخص قبل الفطور فقط</th></tr>
+        <tr>
+          <th>صعود قبل الفطور (&gt;180)</th>
+          <th>هبوط قبل الفطور (&lt;70)</th>
+          <th>ضمن النطاق (70–180)</th>
+          <th>إجمالي قبل الفطور</th>
+        </tr>
+        <tr>
+          <td style="background-color:#fef08a; font-weight:bold;">${fastStats.high}</td>
+          <td style="background-color:#fecaca; font-weight:bold;">${fastStats.low}</td>
+          <td style="background-color:#d1fae5; font-weight:bold;">${fastStats.normal}</td>
+          <td><strong>${fastStats.total}</strong></td>
+        </tr>`;
+    }
+
+    tableHTML += `
+      <tr><td colspan="11"></td></tr>
+      <tr><th colspan="6" class="title">التقرير الشهري للقراءات</th></tr>
+      <tr>
+        <th>الشهر</th>
+        <th>هبوط (&lt;70)</th>
+        <th>ضمن النطاق (70–180)</th>
+        <th>صعود (&gt;180)</th>
+        <th>إجمالي القراءات</th>
+        <th>قبل الفطور (هبوط/نطاق/صعود)</th>
+      </tr>`;
+
+    Object.keys(monthlyMap).sort().forEach(mKey => {
+      const mIdx = parseInt(mKey.split('-')[1], 10) - 1;
+      const m = monthlyMap[mKey];
+      tableHTML += `
+        <tr>
+          <td><strong>${arabicMonths[mIdx]} - ${mKey.split('-')[0]}</strong></td>
+          <td style="background-color:#fecaca;">${m.all.low}</td>
+          <td style="background-color:#d1fae5;">${m.all.normal}</td>
+          <td style="background-color:#fef08a;">${m.all.high}</td>
+          <td><strong>${m.all.total}</strong></td>
+          <td>${m.fast.low} هبوط | ${m.fast.normal} نطاق | ${m.fast.high} صعود</td>
+        </tr>`;
+    });
+
+    if (prefs.showWeekly) {
+      tableHTML += `
+        <tr><td colspan="11"></td></tr>
+        <tr><th colspan="7" class="title">تقرير حالات السكر — كل أسبوع على حدة</th></tr>
+        <tr>
+          <th>الأسبوع</th>
+          <th>من</th>
+          <th>إلى</th>
+          <th>هبوط (&lt;70)</th>
+          <th>ضمن النطاق (70–180)</th>
+          <th>صعود (&gt;180)</th>
+          <th>عدد القراءات</th>
+        </tr>`;
+
+      weeklyList.forEach(w => {
+        tableHTML += `
+          <tr>
+            <td>${w.week}</td>
+            <td>${w.from}</td>
+            <td>${w.to}</td>
+            <td style="background-color:#fecaca;">${w.low}</td>
+            <td style="background-color:#d1fae5;">${w.normal}</td>
+            <td style="background-color:#fef08a;">${w.high}</td>
+            <td><strong>${w.total}</strong></td>
+          </tr>`;
+      });
+    }
+
+    tableHTML += `</table></body></html>`;
+
+    const blob = new Blob(['﻿', tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    const fileNamePrefix = profile.patientName ? `سجل_السكر_${profile.patientName}` : 'سجل_السكر';
+    link.download = `${fileNamePrefix}_${new Date().toISOString().split('T')[0]}.xls`;
+    link.click();
+  }
+
+  function shareWhatsApp() {
+    if (records.length === 0) return alert('لا توجد بيانات لمشاركتها!');
+    let text = `*تقرير فحص السكر والإنسولين*
+`;
+    if (profile.patientName) text += `👤 المريض: ${profile.patientName} ${profile.patientAge ? '(' + profile.patientAge + ')' : ''}
+`;
+    if (profile.doctorName) text += `🩺 الطبيب: ${profile.doctorName} ${profile.clinicName ? '- ' + profile.clinicName : ''}
+`;
+
+    records.slice(-7).forEach(r => {
+      text += `
+📅 *${formatDateArabic(r.date)}*
+`;
+      text += `القراءات: فطور(${cleanNumericOrText(r.fasting)||'-'}) | بعد ف(${cleanNumericOrText(r.afterBreakfast)||'-'}) | غداء(${cleanNumericOrText(r.afterLunch)||'-'}) | عشاء(${cleanNumericOrText(r.afterDinner)||'-'})
+`;
+      text += `الجرعات: صافي(${cleanDoseValue(r.doseB)||0}/${cleanDoseValue(r.doseL)||0}/${cleanDoseValue(r.doseD)||0}) | بطيء(${cleanDoseValue(r.doseBasal)||0})
+`;
+    });
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+  }
+
+  renderProfile();
+  applyPrefs();
+  renderAll();
+</script>
+</body>
+</html>
